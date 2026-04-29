@@ -1,0 +1,3635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Deutsch · Grammatik Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Editorial / scholarly palette */
+    --bg: #f7f3ec;
+    --bg-elevated: #fdfbf6;
+    --surface: #ffffff;
+    --ink: #1a1814;
+    --ink-soft: #4a463e;
+    --ink-muted: #8a8478;
+    --rule: #e3dccd;
+    --rule-soft: #ece6d8;
+
+    --accent: #8b1c1c;            /* deep burgundy */
+    --accent-soft: #fbeaea;
+    --gold: #9b7d2c;              /* highlight (the answer slot) */
+    --success: #2f6b3a;
+    --success-soft: #e8f1e4;
+    --error: #9c2929;
+    --error-soft: #fbeaea;
+
+    --case-nom: #1f4a7a;          /* sky-blue */
+    --case-nom-soft: #e6eef7;
+    --case-acc: #8b2e1a;          /* terracotta */
+    --case-acc-soft: #f7e8e2;
+    --case-dat: #2e5a3a;          /* moss */
+    --case-dat-soft: #e6f0e6;
+    --case-gen: #6b4a8e;          /* aubergine */
+    --case-gen-soft: #efe8f3;
+
+    --radius: 6px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 2px rgba(26, 24, 20, 0.04);
+    --shadow: 0 4px 16px rgba(26, 24, 20, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-image:
+      radial-gradient(circle at 0% 0%, rgba(139, 28, 28, 0.025), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(155, 125, 44, 0.03), transparent 40%);
+    background-attachment: fixed;
+  }
+
+  .german, .de {
+    font-family: 'Noto Serif', serif;
+    font-feature-settings: "liga" 1, "kern" 1;
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+
+  /* ─── Masthead ─── */
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    font-family: 'Noto Serif', serif;
+    font-weight: 600;
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+  }
+  .brand .tag {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+  .header-actions { display: flex; gap: 8px; }
+
+  /* ─── Progress ─── */
+  .progress-wrap {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+  .progress-meta .count { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink); }
+  .progress-meta .pct { font-variant-numeric: tabular-nums; }
+  .progress-track {
+    height: 4px;
+    background: var(--rule-soft);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--gold));
+    width: 0%;
+    transition: width 0.4s cubic-bezier(.2,.8,.2,1);
+  }
+
+  /* ─── Controls ─── */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
+
+  .control label {
+    display: block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    padding: 10px 32px 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 0.9rem;
+    color: var(--ink);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a8478' d='M6 8.5L1.5 4h9z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    transition: border-color 0.15s;
+  }
+  select:hover { border-color: var(--ink-muted); }
+  select:focus { outline: none; border-color: var(--accent); }
+
+  /* ─── Buttons ─── */
+  .btn {
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg-elevated);
+  }
+  .btn-primary:hover { background: var(--accent); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border-color: var(--rule);
+  }
+  .btn-ghost:hover { border-color: var(--ink-muted); color: var(--ink); }
+  .btn-danger {
+    background: transparent;
+    color: var(--accent);
+    border-color: var(--rule);
+  }
+  .btn-danger:hover { background: var(--accent-soft); border-color: var(--accent); }
+  .btn-danger.armed {
+    background: var(--accent);
+    color: var(--bg-elevated);
+    border-color: var(--accent);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.75; }
+  }
+  .btn-small { padding: 6px 12px; font-size: 0.8rem; }
+
+  /* ─── Segmented toggle (difficulty) ─── */
+  .segmented {
+    display: inline-flex;
+    background: var(--rule-soft);
+    border-radius: var(--radius);
+    padding: 2px;
+    border: 1px solid var(--rule);
+  }
+  .segmented button {
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: all 0.18s;
+  }
+  .segmented button:hover:not(.active) { color: var(--ink-soft); }
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+  }
+  .segmented button[data-difficulty="hard"].active {
+    background: var(--ink);
+    color: var(--bg-elevated);
+  }
+
+  /* ─── Card ─── */
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 560px) { .card { padding: 22px 18px; } }
+
+  /* ─── Tags ─── */
+  .meta-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .pill {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--rule-soft);
+    color: var(--ink-soft);
+    border: 1px solid transparent;
+  }
+  .pill-case-nominative { background: var(--case-nom-soft); color: var(--case-nom); }
+  .pill-case-accusative { background: var(--case-acc-soft); color: var(--case-acc); }
+  .pill-case-dative     { background: var(--case-dat-soft); color: var(--case-dat); }
+  .pill-case-genitive   { background: var(--case-gen-soft); color: var(--case-gen); }
+  .pill-gender-masc { background: #eaf0f7; color: #1f4a7a; }
+  .pill-gender-fem  { background: #f7e9eb; color: #8b2e3a; }
+  .pill-gender-neut { background: #ecf1e6; color: #4a5d2e; }
+  .pill-gender-plural { background: #efe8f3; color: #6b4a8e; }
+  .pill-hard {
+    background: var(--ink);
+    color: var(--bg-elevated);
+    letter-spacing: 0.14em;
+  }
+
+  /* ─── Sentence ─── */
+  .sentence {
+    font-family: 'Noto Serif', serif;
+    font-size: 1.55rem;
+    line-height: 1.55;
+    color: var(--ink);
+    margin: 8px 0 28px;
+    letter-spacing: -0.005em;
+  }
+  @media (max-width: 560px) { .sentence { font-size: 1.25rem; } }
+
+  .blank {
+    display: inline-block;
+    min-width: 64px;
+    text-align: center;
+    border-bottom: 2px solid var(--gold);
+    padding: 0 6px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+  .blank.filled-correct {
+    color: var(--success);
+    border-bottom-color: var(--success);
+  }
+  .blank.filled-wrong {
+    color: var(--error);
+    border-bottom-color: var(--error);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  /* ─── Choices ─── */
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 460px) { .choices { grid-template-columns: 1fr; } }
+
+  .choice {
+    font-family: 'Noto Serif', serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    padding: 16px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: center;
+    position: relative;
+  }
+  .choice::before {
+    content: attr(data-letter);
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-muted);
+  }
+  .choice:hover:not(:disabled):not(.locked) {
+    border-color: var(--ink);
+    background: var(--bg);
+    transform: translateY(-1px);
+  }
+  .choice.correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .choice.incorrect {
+    border-color: var(--error);
+    background: var(--error-soft);
+    color: var(--error);
+  }
+  .choice:disabled, .choice.locked {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .choice.correct:disabled, .choice.incorrect:disabled { opacity: 1; }
+
+  /* ─── Input ─── */
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+  .text-input {
+    flex: 1;
+    font-family: 'Noto Serif', serif;
+    font-size: 1.15rem;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    color: var(--ink);
+    transition: border-color 0.15s;
+  }
+  .text-input:focus { outline: none; border-color: var(--ink); }
+  .text-input.correct { border-color: var(--success); background: var(--success-soft); }
+  .text-input.incorrect { border-color: var(--error); background: var(--error-soft); }
+
+  /* ─── Feedback ─── */
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    border: 1px solid;
+    line-height: 1.55;
+  }
+  .feedback.correct {
+    background: var(--success-soft);
+    border-color: rgba(47, 107, 58, 0.25);
+    color: var(--success);
+  }
+  .feedback.incorrect {
+    background: var(--error-soft);
+    border-color: rgba(156, 41, 41, 0.25);
+    color: var(--error);
+  }
+  .feedback strong.de {
+    font-family: 'Noto Serif', serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .feedback .translation {
+    display: block;
+    margin-top: 6px;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  /* ─── Explanation block ─── */
+  .explanation {
+    margin-top: 12px;
+    padding: 16px 18px;
+    background: var(--bg-elevated);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    animation: fadeUp 0.35s ease-out;
+  }
+  .explanation-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .explanation-body {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+  .explanation-body strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .explanation-body .de {
+    font-family: 'Noto Serif', serif;
+    font-weight: 500;
+    color: var(--ink);
+    background: rgba(155, 125, 44, 0.08);
+    padding: 0 4px;
+    border-radius: 3px;
+  }
+
+  /* ─── Hint table ─── */
+  .hint-area {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--rule);
+  }
+  .hint-toggle {
+    background: none;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0;
+  }
+  .hint-toggle:hover { color: var(--accent); }
+  .case-table {
+    margin-top: 12px;
+    background: var(--surface);
+    padding: 10px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+  }
+  .case-table .hint-note {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    font-style: italic;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .case-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .case-table th, .case-table td {
+    padding: 6px 4px;
+    text-align: left;
+    font-size: 0.82rem;
+  }
+  .case-table th {
+    font-weight: 600;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule);
+  }
+  .case-table td.de { font-family: 'Noto Serif', serif; font-size: 0.95rem; }
+  .case-table td.de strong {
+    color: var(--gold);
+    background: rgba(155, 125, 44, 0.1);
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+
+  /* ─── Actions row ─── */
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+  }
+  .actions-left, .actions-right { display: flex; gap: 6px; }
+
+  /* ─── Empty state ─── */
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+  }
+  .empty .ornament {
+    font-family: 'Noto Serif', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .empty h2 {
+    font-family: 'Noto Serif', serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    margin-bottom: 8px;
+  }
+  .empty p {
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ─── Tense disabled hint ─── */
+  select option:disabled { color: var(--ink-muted); font-style: italic; }
+
+  /* ─── Footer ─── */
+  footer {
+    margin-top: 32px;
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+  footer .ornament {
+    font-family: 'Noto Serif', serif;
+    color: var(--rule);
+    margin: 0 8px;
+  }
+
+  /* Subtle entrance */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeUp 0.3s ease-out; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="masthead">
+    <div class="brand">
+      <h1 class="german">Grammatik</h1>
+      <div class="tag">German Grammar Trainer · 170 sentences</div>
+    </div>
+    <div class="header-actions">
+      <div class="segmented" role="group" aria-label="Difficulty">
+        <button type="button" data-difficulty="easy" id="diffEasyBtn">Easy</button>
+        <button type="button" data-difficulty="hard" id="diffHardBtn">Hard</button>
+      </div>
+      <button class="btn btn-danger btn-small" id="resetBtn" type="button">Reset progress</button>
+    </div>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span><span class="count" id="progressCount">0</span> of <span id="progressTotal">170</span> mastered</span>
+      <span class="pct" id="progressPct">0%</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label for="topicSelect">Filter</label>
+      <select id="topicSelect">
+        <optgroup label="Mixed">
+          <option value="all">All topics</option>
+        </optgroup>
+        <optgroup label="Cases (Gender &amp; Articles)">
+          <option value="cases">Cases — all four</option>
+          <option value="nominative">Nominative · der/die/das</option>
+          <option value="accusative">Accusative · den/die/das</option>
+          <option value="dative">Dative · dem/der/dem</option>
+          <option value="genitive">Genitive · des/der/des</option>
+        </optgroup>
+        <optgroup label="Verbs">
+          <option value="verbs">Verb conjugation</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="control">
+      <label for="modeSelect">Mode</label>
+      <select id="modeSelect">
+        <option value="multiple-choice">Multiple choice</option>
+        <option value="fill-blank">Fill in the blank</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="tenseSelect">Tense</label>
+      <select id="tenseSelect">
+        <option value="present">Präsens (present)</option>
+        <option value="past" disabled>Präteritum — coming soon</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="quizArea"></div>
+
+  <footer>
+    <span class="ornament">❦</span>
+    Vocabulary drawn exclusively from the Fluent Forever 625
+    <span class="ornament">❦</span>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+ * QUIZ DATA
+ * Phase 2 demo: 5 sentences from the 625 vocabulary list.
+ * Phase 3 will fill in the remaining 165 sentences using the
+ * exact same schema below.
+ *
+ * Schema (per spec):
+ *   {
+ *     id: <unique int>,
+ *     topic: 'cases' | 'verbs',
+ *     subtopic: 'nominative'|'accusative'|'dative'|'genitive'|'conjugation',
+ *     gender: 'masc'|'fem'|'neut'|'plural'|null,
+ *     sentences: { present: '...', past: '' },
+ *     answer: '...',
+ *     distractors: [...],
+ *     // Pedagogical metadata:
+ *     translation: '...',     // English translation
+ *     explanation: '...',     // Why this case/conjugation — the rule + the trigger
+ *     // optional verb metadata:
+ *     pronoun?, verb?
+ *   }
+ * ============================================================ */
+const quizData = [
+  {
+    id: 1,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Hund schläft auf dem Bett.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The dog sleeps on the bed.',
+    explanation: '<span class="de">Hund</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Hund</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 2,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Mann trinkt Kaffee.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The man drinks coffee.',
+    explanation: '<span class="de">Mann</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Mann</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 3,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Lehrer arbeitet im Büro.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The teacher works in the office.',
+    explanation: '<span class="de">Lehrer</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Lehrer</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 4,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Vater kauft Brot.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The father buys bread.',
+    explanation: '<span class="de">Vater</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Vater</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 5,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Arzt arbeitet im Krankenhaus.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The doctor works in the hospital.',
+    explanation: '<span class="de">Arzt</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Arzt</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 6,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ König singt ein Lied.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The king sings a song.',
+    explanation: '<span class="de">König</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">König</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 7,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Junge spielt im Park.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The boy plays in the park.',
+    explanation: '<span class="de">Junge</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Junge</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 8,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Bruder fährt das Auto.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The brother drives the car.',
+    explanation: '<span class="de">Bruder</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Bruder</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 9,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Vogel fliegt schnell.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The bird flies fast.',
+    explanation: '<span class="de">Vogel</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Vogel</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 10,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'masc',
+    sentences: {
+      present: '___ Apfel fällt vom Baum.',
+      past: ''
+    },
+    answer: 'Der',
+    distractors: ['Den', 'Dem', 'Des'],
+    translation: 'The apple falls from the tree.',
+    explanation: '<span class="de">Apfel</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Apfel</span> is masculine, so the article is <span class="de">der</span>.'
+  },
+  {
+    id: 11,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Mutter kocht Suppe.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The mother cooks soup.',
+    explanation: '<span class="de">Mutter</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Mutter</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 12,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Frau trägt ein Kleid.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The woman wears a dress.',
+    explanation: '<span class="de">Frau</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Frau</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 13,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Schwester singt ein Lied.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The sister sings a song.',
+    explanation: '<span class="de">Schwester</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Schwester</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 14,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Tochter spielt mit dem Hund.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The daughter plays with the dog.',
+    explanation: '<span class="de">Tochter</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Tochter</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 15,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Katze schläft auf dem Stuhl.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The cat sleeps on the chair.',
+    explanation: '<span class="de">Katze</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Katze</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 16,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Sonne ist heiß.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The sun is hot.',
+    explanation: '<span class="de">Sonne</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Sonne</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 17,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Blume wächst im Garten.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The flower grows in the garden.',
+    explanation: '<span class="de">Blume</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Blume</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 18,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Maus läuft schnell.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The mouse runs fast.',
+    explanation: '<span class="de">Maus</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Maus</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 19,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Kuh isst Gras.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The cow eats grass.',
+    explanation: '<span class="de">Kuh</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Kuh</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 20,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'fem',
+    sentences: {
+      present: '___ Großmutter trinkt Tee.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The grandmother drinks tea.',
+    explanation: '<span class="de">Großmutter</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Großmutter</span> is feminine, so the article is <span class="de">die</span>.'
+  },
+  {
+    id: 21,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Kind spielt im Garten.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The child plays in the garden.',
+    explanation: '<span class="de">Kind</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Kind</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 22,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Baby weint laut.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The baby cries loudly.',
+    explanation: '<span class="de">Baby</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Baby</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 23,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Mädchen tanzt im Zimmer.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The girl dances in the room.',
+    explanation: '<span class="de">Mädchen</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Mädchen</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 24,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Pferd läuft schnell.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The horse runs fast.',
+    explanation: '<span class="de">Pferd</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Pferd</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 25,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Buch liegt auf dem Tisch.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The book lies on the table.',
+    explanation: '<span class="de">Buch</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Buch</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 26,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Auto fährt schnell.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The car drives fast.',
+    explanation: '<span class="de">Auto</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Auto</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 27,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Wasser ist kalt.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The water is cold.',
+    explanation: '<span class="de">Wasser</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Wasser</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 28,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'neut',
+    sentences: {
+      present: '___ Feuer brennt heiß.',
+      past: ''
+    },
+    answer: 'Das',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The fire burns hot.',
+    explanation: '<span class="de">Feuer</span> is the <strong>subject</strong> — the one performing the action — so it takes the <strong>nominative</strong> case. <span class="de">Feuer</span> is neuter, so the article is <span class="de">das</span>.'
+  },
+  {
+    id: 29,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'plural',
+    sentences: {
+      present: '___ Kinder spielen im Park.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The children play in the park.',
+    explanation: '<span class="de">Kinder</span> is the <strong>subject</strong> (plural) — the doer of the action — so it takes the <strong>nominative</strong> case. The plural nominative article is <span class="de">die</span> for all genders.'
+  },
+  {
+    id: 30,
+    topic: 'cases',
+    subtopic: 'nominative',
+    gender: 'plural',
+    sentences: {
+      present: '___ Männer arbeiten im Büro.',
+      past: ''
+    },
+    answer: 'Die',
+    distractors: ['Der', 'Den', 'Dem'],
+    translation: 'The men work in the office.',
+    explanation: '<span class="de">Männer</span> is the <strong>subject</strong> (plural) — the doer of the action — so it takes the <strong>nominative</strong> case. The plural nominative article is <span class="de">die</span> for all genders.'
+  },
+  {
+    id: 31,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Ich sehe ___ Katze im Garten.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I see the cat in the garden.',
+    explanation: '<span class="de">Katze</span> is the <strong>direct object</strong> of <span class="de">sehen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 32,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Ich kaufe ___ Apfel.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'I buy the apple.',
+    explanation: '<span class="de">Apfel</span> is the <strong>direct object</strong> of <span class="de">kaufen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Apfel</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 33,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Er trinkt ___ Kaffee.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'He drinks the coffee.',
+    explanation: '<span class="de">Kaffee</span> is the <strong>direct object</strong> of <span class="de">trinken</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Kaffee</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 34,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie isst ___ Kuchen.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'She eats the cake.',
+    explanation: '<span class="de">Kuchen</span> is the <strong>direct object</strong> of <span class="de">essen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Kuchen</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 35,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Ich sehe ___ Mann.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'I see the man.',
+    explanation: '<span class="de">Mann</span> is the <strong>direct object</strong> of <span class="de">sehen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Mann</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 36,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie liebt ___ Bruder.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'She loves the brother.',
+    explanation: '<span class="de">Bruder</span> is the <strong>direct object</strong> of <span class="de">lieben</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Bruder</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 37,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Er kauft ___ Hut.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'He buys the hat.',
+    explanation: '<span class="de">Hut</span> is the <strong>direct object</strong> of <span class="de">kaufen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Hut</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 38,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Wir essen ___ Käse.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'We eat the cheese.',
+    explanation: '<span class="de">Käse</span> is the <strong>direct object</strong> of <span class="de">essen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Käse</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 39,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie schreibt ___ Brief.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'She writes the letter.',
+    explanation: '<span class="de">Brief</span> is the <strong>direct object</strong> of <span class="de">schreiben</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Brief</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 40,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Ich höre ___ Vogel.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'I hear the bird.',
+    explanation: '<span class="de">Vogel</span> is the <strong>direct object</strong> of <span class="de">hören</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Vogel</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 41,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie sieht ___ Stern.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'She sees the star.',
+    explanation: '<span class="de">Stern</span> is the <strong>direct object</strong> of <span class="de">sehen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. <span class="de">Stern</span> is masculine, and the masculine article changes from <span class="de">der</span> (nom.) to <span class="de">den</span> (acc.).'
+  },
+  {
+    id: 42,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Ich öffne ___ Tür.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I open the door.',
+    explanation: '<span class="de">Tür</span> is the <strong>direct object</strong> of <span class="de">öffnen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 43,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Wir essen ___ Suppe.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'We eat the soup.',
+    explanation: '<span class="de">Suppe</span> is the <strong>direct object</strong> of <span class="de">essen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 44,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Er trinkt ___ Milch.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'He drinks the milk.',
+    explanation: '<span class="de">Milch</span> is the <strong>direct object</strong> of <span class="de">trinken</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 45,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Sie kauft ___ Blume.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'She buys the flower.',
+    explanation: '<span class="de">Blume</span> is the <strong>direct object</strong> of <span class="de">kaufen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 46,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Wir lieben ___ Musik.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'We love the music.',
+    explanation: '<span class="de">Musik</span> is the <strong>direct object</strong> of <span class="de">lieben</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 47,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Ich kaufe ___ Zeitung.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I buy the newspaper.',
+    explanation: '<span class="de">Zeitung</span> is the <strong>direct object</strong> of <span class="de">kaufen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Feminine articles are identical in nom. and acc.: <span class="de">die</span>.'
+  },
+  {
+    id: 48,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Ich höre ___ Lied.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I hear the song.',
+    explanation: '<span class="de">Lied</span> is the <strong>direct object</strong> of <span class="de">hören</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 49,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Sie öffnet ___ Fenster.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'She opens the window.',
+    explanation: '<span class="de">Fenster</span> is the <strong>direct object</strong> of <span class="de">öffnen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 50,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Er sieht ___ Pferd.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'He sees the horse.',
+    explanation: '<span class="de">Pferd</span> is the <strong>direct object</strong> of <span class="de">sehen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 51,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Wir essen ___ Brot.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'We eat the bread.',
+    explanation: '<span class="de">Brot</span> is the <strong>direct object</strong> of <span class="de">essen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 52,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Sie kauft ___ Auto.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'She buys the car.',
+    explanation: '<span class="de">Auto</span> is the <strong>direct object</strong> of <span class="de">kaufen</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 53,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Ich finde ___ Geld.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I find the money.',
+    explanation: '<span class="de">Geld</span> is the <strong>direct object</strong> of <span class="de">finden</span> — what is being acted on — so it takes the <strong>accusative</strong> case. Neuter articles are identical in nom. and acc.: <span class="de">das</span>.'
+  },
+  {
+    id: 54,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Wir gehen durch ___ Park.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'We walk through the park.',
+    explanation: 'The preposition <span class="de">durch</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Park</span> is masculine → <span class="de">den</span>.'
+  },
+  {
+    id: 55,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Geschenk ist für ___ Vater.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'The gift is for the father.',
+    explanation: 'The preposition <span class="de">für</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Vater</span> is masculine → <span class="de">den</span>.'
+  },
+  {
+    id: 56,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie kämpft gegen ___ König.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'She fights against the king.',
+    explanation: 'The preposition <span class="de">gegen</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">König</span> is masculine → <span class="de">den</span>.'
+  },
+  {
+    id: 57,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'masc',
+    sentences: {
+      present: 'Wir laufen um ___ Baum.',
+      past: ''
+    },
+    answer: 'den',
+    distractors: ['der', 'dem', 'des'],
+    translation: 'We run around the tree.',
+    explanation: 'The preposition <span class="de">um</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Baum</span> is masculine → <span class="de">den</span>.'
+  },
+  {
+    id: 58,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Ich gehe ohne ___ Tasche.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'I go without the bag.',
+    explanation: 'The preposition <span class="de">ohne</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Tasche</span> is feminine → <span class="de">die</span>.'
+  },
+  {
+    id: 59,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Auto fährt durch ___ Stadt.',
+      past: ''
+    },
+    answer: 'die',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'The car drives through the city.',
+    explanation: 'The preposition <span class="de">durch</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Stadt</span> is feminine → <span class="de">die</span>.'
+  },
+  {
+    id: 60,
+    topic: 'cases',
+    subtopic: 'accusative',
+    gender: 'neut',
+    sentences: {
+      present: 'Sie kauft Geschenke für ___ Kind.',
+      past: ''
+    },
+    answer: 'das',
+    distractors: ['der', 'den', 'dem'],
+    translation: 'She buys gifts for the child.',
+    explanation: 'The preposition <span class="de">für</span> <strong>always takes accusative</strong>. Memorize the accusative prepositions: <span class="de">durch, für, gegen, ohne, um</span>. <span class="de">Kind</span> is neuter → <span class="de">das</span>.'
+  },
+  {
+    id: 61,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Ich spiele mit ___ Kind.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'I play with the child.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Kind</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 62,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Ich fahre mit ___ Bus.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'I go by bus.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Bus</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 63,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Sie geht aus ___ Haus.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'She goes out of the house.',
+    explanation: 'The preposition <span class="de">aus</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Haus</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 64,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Kind spielt mit ___ Ball.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The child plays with the ball.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Ball</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 65,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Wir essen mit ___ Vater.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'We eat with the father.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Vater</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 66,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Sie spricht mit ___ Mutter.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'She speaks with the mother.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Mutter</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 67,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie spricht mit ___ Lehrer.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'She speaks with the teacher.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Lehrer</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 68,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Wir gehen mit ___ Hund.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'We go with the dog.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Hund</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 69,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Ich schreibe mit ___ Stift.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'I write with the pen.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Stift</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 70,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Er schläft auf ___ Bett.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'He sleeps on the bed.',
+    explanation: '<span class="de">auf</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Bett</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 71,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Buch liegt auf ___ Tisch.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The book lies on the table.',
+    explanation: '<span class="de">auf</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Tisch</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 72,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Der Vogel sitzt auf ___ Baum.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The bird sits on the tree.',
+    explanation: '<span class="de">auf</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Baum</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 73,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Katze liegt unter ___ Stuhl.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The cat lies under the chair.',
+    explanation: '<span class="de">unter</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Stuhl</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 74,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Sie schreibt mit ___ Hand.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'She writes with the hand.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Hand</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 75,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Wir gehen mit ___ Schwester.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'We go with the sister.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Schwester</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 76,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Sie spricht mit ___ Tochter.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'She speaks with the daughter.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Tochter</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 77,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Wir gehen aus ___ Bibliothek.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'We leave the library.',
+    explanation: 'The preposition <span class="de">aus</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Bibliothek</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 78,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Sie geht aus ___ Kirche.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'She leaves the church.',
+    explanation: 'The preposition <span class="de">aus</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Kirche</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 79,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Mädchen läuft aus ___ Stadt.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The girl runs out of the city.',
+    explanation: 'The preposition <span class="de">aus</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Stadt</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 80,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie spricht mit ___ Bruder.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'She speaks with the brother.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Bruder</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 81,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Ich schreibe ___ Mutter einen Brief.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'I write the mother a letter.',
+    explanation: '<span class="de">Mutter</span> is the <strong>indirect object</strong> — the recipient — so it takes the <strong>dative</strong> case. <span class="de">Mutter</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 82,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Er schreibt ___ Vater einen Brief.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'He writes the father a letter.',
+    explanation: '<span class="de">Vater</span> is the <strong>indirect object</strong> — the recipient — so it takes the <strong>dative</strong> case. <span class="de">Vater</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 83,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie geht aus ___ Wald.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'She leaves the forest.',
+    explanation: 'The preposition <span class="de">aus</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Wald</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 84,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Wir fahren mit ___ Auto.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'We go by car.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Auto</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 85,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Das Kind spielt mit ___ Wasser.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The child plays with the water.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Wasser</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 86,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Wir gehen nach ___ Spiel.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'We go after the game.',
+    explanation: 'The preposition <span class="de">nach</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Spiel</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 87,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Sie tanzt mit ___ Mann.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'She dances with the man.',
+    explanation: 'The preposition <span class="de">mit</span> <strong>always takes dative</strong>. Memorize the dative prepositions: <span class="de">aus, bei, mit, nach, seit, von, zu</span>. <span class="de">Mann</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 88,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'masc',
+    sentences: {
+      present: 'Der Junge sitzt neben ___ Vater.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The boy sits next to the father.',
+    explanation: '<span class="de">neben</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Vater</span> is masculine → <span class="de">dem</span>.'
+  },
+  {
+    id: 89,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'neut',
+    sentences: {
+      present: 'Die Katze schläft unter ___ Bett.',
+      past: ''
+    },
+    answer: 'dem',
+    distractors: ['der', 'den', 'des'],
+    translation: 'The cat sleeps under the bed.',
+    explanation: '<span class="de">unter</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Bett</span> is neuter → <span class="de">dem</span>.'
+  },
+  {
+    id: 90,
+    topic: 'cases',
+    subtopic: 'dative',
+    gender: 'fem',
+    sentences: {
+      present: 'Der Vogel sitzt über ___ Tür.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The bird sits over the door.',
+    explanation: '<span class="de">über</span> is a <strong>two-way preposition</strong>: accusative for motion (to where?), dative for location (where?). Here the verb describes location, so dative. <span class="de">Tür</span> is feminine → <span class="de">der</span>.'
+  },
+  {
+    id: 91,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Auto ___ Mannes ist neu.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The man\'s car is new.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Mann</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Mannes</span>.'
+  },
+  {
+    id: 92,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Buch ___ Mutter liegt auf dem Tisch.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The mother\'s book is on the table.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Mutter</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 93,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Haus ___ Vaters steht in der Stadt.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The father\'s house is in the city.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Vater</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Vaters</span>.'
+  },
+  {
+    id: 94,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Die Katze ___ Schwester schläft.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The sister\'s cat is sleeping.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Schwester</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 95,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Der Hund ___ Bruders läuft im Park.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The brother\'s dog runs in the park.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Bruder</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Bruders</span>.'
+  },
+  {
+    id: 96,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'neut',
+    sentences: {
+      present: 'Das Dach ___ Hauses fällt.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The house\'s roof is falling.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Haus</span> is neuter → <span class="de">des</span>, and neuter nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Hauses</span>.'
+  },
+  {
+    id: 97,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Farbe ___ Apfels ist rot.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The apple\'s color is red.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Apfel</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Apfels</span>.'
+  },
+  {
+    id: 98,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Mutter ___ Königs singt ein Lied.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The king\'s mother sings a song.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">König</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Königs</span>.'
+  },
+  {
+    id: 99,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Lied ___ Frau ist schön.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The woman\'s song is beautiful.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Frau</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 100,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Der Garten ___ Schule ist groß.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The school\'s garden is big.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Schule</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 101,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Auto ___ Lehrers fährt schnell.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The teacher\'s car drives fast.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Lehrer</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Lehrers</span>.'
+  },
+  {
+    id: 102,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Stimme ___ Vaters ist laut.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The father\'s voice is loud.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Vater</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Vaters</span>.'
+  },
+  {
+    id: 103,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Bild ___ Künstlers ist schön.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The artist\'s picture is beautiful.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Künstler</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Künstlers</span>.'
+  },
+  {
+    id: 104,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'plural',
+    sentences: {
+      present: 'Das Spiel ___ Kinder ist laut.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The children\'s game is loud.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. For plural nouns, the genitive article is <span class="de">der</span> (no -s on the noun).'
+  },
+  {
+    id: 105,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Der Hut ___ Königs ist alt.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The king\'s hat is old.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">König</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Königs</span>.'
+  },
+  {
+    id: 106,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'neut',
+    sentences: {
+      present: 'Das Lied ___ Mädchens ist schön.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The girl\'s song is beautiful.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Mädchen</span> is neuter → <span class="de">des</span>, and neuter nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Mädchens</span>.'
+  },
+  {
+    id: 107,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Frau ___ Mannes arbeitet im Büro.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The man\'s wife works in the office.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Mann</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Mannes</span>.'
+  },
+  {
+    id: 108,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Der Bruder ___ Frau ist Arzt.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The woman\'s brother is a doctor.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Frau</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 109,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'neut',
+    sentences: {
+      present: 'Die Hand ___ Kindes ist klein.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The child\'s hand is small.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Kind</span> is neuter → <span class="de">des</span>, and neuter nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Kindes</span>.'
+  },
+  {
+    id: 110,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Auto ___ Mutter steht im Garten.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The mother\'s car is in the garden.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Mutter</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 111,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Tochter ___ Königs singt.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The king\'s daughter sings.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">König</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Königs</span>.'
+  },
+  {
+    id: 112,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'neut',
+    sentences: {
+      present: 'Das Bett ___ Babys ist klein.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The baby\'s bed is small.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Baby</span> is neuter → <span class="de">des</span>, and neuter nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Babys</span>.'
+  },
+  {
+    id: 113,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Der Hut ___ Großmutter liegt auf dem Stuhl.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The grandmother\'s hat is on the chair.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Großmutter</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 114,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Buch ___ Schülers liegt im Zimmer.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The student\'s book is in the room.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Schüler</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Schülers</span>.'
+  },
+  {
+    id: 115,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Die Schule ___ Bruders steht in der Stadt.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The brother\'s school is in the city.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Bruder</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Bruders</span>.'
+  },
+  {
+    id: 116,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Das Gesicht ___ Schwester lacht.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The sister\'s face is laughing.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Schwester</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 117,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Der Vater ___ Freundes arbeitet hier.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The friend\'s father works here.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Freund</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Freundes</span>.'
+  },
+  {
+    id: 118,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'fem',
+    sentences: {
+      present: 'Die Mutter ___ Tochter kocht in der Küche.',
+      past: ''
+    },
+    answer: 'der',
+    distractors: ['die', 'den', 'dem'],
+    translation: 'The daughter\'s mother cooks in the kitchen.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Tochter</span> is feminine → <span class="de">der</span>. Feminine nouns do <strong>not</strong> add -s in genitive.'
+  },
+  {
+    id: 119,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'masc',
+    sentences: {
+      present: 'Das Haus ___ Arztes steht im Park.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The doctor\'s house is in the park.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Arzt</span> is masculine → <span class="de">des</span>, and masculine nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Arztes</span>.'
+  },
+  {
+    id: 120,
+    topic: 'cases',
+    subtopic: 'genitive',
+    gender: 'neut',
+    sentences: {
+      present: 'Die Wand ___ Zimmers ist weiß.',
+      past: ''
+    },
+    answer: 'des',
+    distractors: ['der', 'dem', 'den'],
+    translation: 'The room\'s wall is white.',
+    explanation: 'This shows <strong>possession</strong>: "X\'s Y". Possession triggers the <strong>genitive</strong> case. <span class="de">Zimmer</span> is neuter → <span class="de">des</span>, and neuter nouns add <strong>-s</strong> or <strong>-es</strong>: <span class="de">Zimmers</span>.'
+  },
+  {
+    id: 121,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'trinken',
+    sentences: {
+      present: 'Ich ___ Wasser.',
+      past: ''
+    },
+    answer: 'trinke',
+    distractors: ['trinkst', 'trinkt', 'trinken'],
+    translation: 'I drink water.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">trink-</span> + <strong>-e</strong> → <span class="de">trinke</span>.'
+  },
+  {
+    id: 122,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'kaufen',
+    sentences: {
+      present: 'Ich ___ einen Apfel.',
+      past: ''
+    },
+    answer: 'kaufe',
+    distractors: ['kaufst', 'kauft', 'kaufen'],
+    translation: 'I buy an apple.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">kaufen</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">kauf-</span> + <strong>-e</strong> → <span class="de">kaufe</span>.'
+  },
+  {
+    id: 123,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'lieben',
+    sentences: {
+      present: 'Ich ___ die Musik.',
+      past: ''
+    },
+    answer: 'liebe',
+    distractors: ['liebst', 'liebt', 'lieben'],
+    translation: 'I love the music.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">lieben</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">lieb-</span> + <strong>-e</strong> → <span class="de">liebe</span>.'
+  },
+  {
+    id: 124,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'gehen',
+    sentences: {
+      present: 'Ich ___ in den Park.',
+      past: ''
+    },
+    answer: 'gehe',
+    distractors: ['gehst', 'geht', 'gehen'],
+    translation: 'I go to the park.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">gehen</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">geh-</span> + <strong>-e</strong> → <span class="de">gehe</span>.'
+  },
+  {
+    id: 125,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'schreiben',
+    sentences: {
+      present: 'Ich ___ einen Brief.',
+      past: ''
+    },
+    answer: 'schreibe',
+    distractors: ['schreibst', 'schreibt', 'schreiben'],
+    translation: 'I write a letter.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">schreiben</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">schreib-</span> + <strong>-e</strong> → <span class="de">schreibe</span>.'
+  },
+  {
+    id: 126,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'hören',
+    sentences: {
+      present: 'Ich ___ Musik.',
+      past: ''
+    },
+    answer: 'höre',
+    distractors: ['hörst', 'hört', 'hören'],
+    translation: 'I hear music.',
+    explanation: 'For <span class="de">ich</span> with <span class="de">hören</span> in present tense, use the ending <strong>-e</strong>. Stem <span class="de">hör-</span> + <strong>-e</strong> → <span class="de">höre</span>.'
+  },
+  {
+    id: 127,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'trinken',
+    sentences: {
+      present: 'Du ___ Tee.',
+      past: ''
+    },
+    answer: 'trinkst',
+    distractors: ['trinke', 'trinkt', 'trinken'],
+    translation: 'You drink tea.',
+    explanation: 'For <span class="de">du</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-st</strong>. Stem <span class="de">trink-</span> + <strong>-st</strong> → <span class="de">trinkst</span>.'
+  },
+  {
+    id: 128,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'schreiben',
+    sentences: {
+      present: 'Du ___ den Brief.',
+      past: ''
+    },
+    answer: 'schreibst',
+    distractors: ['schreibe', 'schreibt', 'schreiben'],
+    translation: 'You write the letter.',
+    explanation: 'For <span class="de">du</span> with <span class="de">schreiben</span> in present tense, use the ending <strong>-st</strong>. Stem <span class="de">schreib-</span> + <strong>-st</strong> → <span class="de">schreibst</span>.'
+  },
+  {
+    id: 129,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'kaufen',
+    sentences: {
+      present: 'Du ___ das Buch.',
+      past: ''
+    },
+    answer: 'kaufst',
+    distractors: ['kaufe', 'kauft', 'kaufen'],
+    translation: 'You buy the book.',
+    explanation: 'For <span class="de">du</span> with <span class="de">kaufen</span> in present tense, use the ending <strong>-st</strong>. Stem <span class="de">kauf-</span> + <strong>-st</strong> → <span class="de">kaufst</span>.'
+  },
+  {
+    id: 130,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'essen',
+    sentences: {
+      present: 'Du ___ den Apfel.',
+      past: ''
+    },
+    answer: 'isst',
+    distractors: ['esse', 'esst', 'essen'],
+    translation: 'You eat the apple.',
+    explanation: '<span class="de">essen</span> is a stem-changing verb: in the <span class="de">du</span> form, the stem vowel changes (e → i). New stem <span class="de">iss-</span> + <strong>-st</strong> → <span class="de">isst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">ess</span> stem.)'
+  },
+  {
+    id: 131,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'sprechen',
+    sentences: {
+      present: 'Du ___ laut.',
+      past: ''
+    },
+    answer: 'sprichst',
+    distractors: ['spreche', 'sprecht', 'sprechen'],
+    translation: 'You speak loudly.',
+    explanation: '<span class="de">sprechen</span> is a stem-changing verb: in the <span class="de">du</span> form, the stem vowel changes (e → i). New stem <span class="de">sprich-</span> + <strong>-st</strong> → <span class="de">sprichst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">sprech</span> stem.)'
+  },
+  {
+    id: 132,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'fahren',
+    sentences: {
+      present: 'Du ___ das Auto.',
+      past: ''
+    },
+    answer: 'fährst',
+    distractors: ['fahre', 'fahrt', 'fahren'],
+    translation: 'You drive the car.',
+    explanation: '<span class="de">fahren</span> is a stem-changing verb: in the <span class="de">du</span> form, the stem vowel changes (a → ä). New stem <span class="de">fähr-</span> + <strong>-st</strong> → <span class="de">fährst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">fahr</span> stem.)'
+  },
+  {
+    id: 133,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'sehen',
+    sentences: {
+      present: 'Du ___ den Stern.',
+      past: ''
+    },
+    answer: 'siehst',
+    distractors: ['sehe', 'seht', 'sehen'],
+    translation: 'You see the star.',
+    explanation: '<span class="de">sehen</span> is a stem-changing verb: in the <span class="de">du</span> form, the stem vowel changes (e → ie). New stem <span class="de">sieh-</span> + <strong>-st</strong> → <span class="de">siehst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">seh</span> stem.)'
+  },
+  {
+    id: 134,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'laufen',
+    sentences: {
+      present: 'Du ___ schnell.',
+      past: ''
+    },
+    answer: 'läufst',
+    distractors: ['laufe', 'lauft', 'laufen'],
+    translation: 'You run fast.',
+    explanation: '<span class="de">laufen</span> is a stem-changing verb: in the <span class="de">du</span> form, the stem vowel changes (au → äu). New stem <span class="de">läuf-</span> + <strong>-st</strong> → <span class="de">läufst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">lauf</span> stem.)'
+  },
+  {
+    id: 135,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'tanzen',
+    sentences: {
+      present: 'Du ___ im Park.',
+      past: ''
+    },
+    answer: 'tanzt',
+    distractors: ['tanze', 'tanzen', 'tanzten'],
+    translation: 'You dance in the park.',
+    explanation: 'When the verb stem ends in <strong>-z</strong> (like <span class="de">tanz</span>), the <span class="de">du</span> ending <span class="de">-st</span> drops its s — only <strong>-t</strong> is added. So <span class="de">tanz-</span> + <strong>-t</strong> → <span class="de">tanzt</span> (same form as <span class="de">er/sie/es</span> and <span class="de">ihr</span>).'
+  },
+  {
+    id: 136,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'trinken',
+    sentences: {
+      present: 'Er ___ Kaffee.',
+      past: ''
+    },
+    answer: 'trinkt',
+    distractors: ['trinke', 'trinkst', 'trinken'],
+    translation: 'He drinks coffee.',
+    explanation: 'For <span class="de">er</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">trink-</span> + <strong>-t</strong> → <span class="de">trinkt</span>.'
+  },
+  {
+    id: 137,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'spielen',
+    sentences: {
+      present: 'Sie ___ im Garten.',
+      past: ''
+    },
+    answer: 'spielt',
+    distractors: ['spiele', 'spielst', 'spielen'],
+    translation: 'She plays in the garden.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">spielen</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">spiel-</span> + <strong>-t</strong> → <span class="de">spielt</span>.'
+  },
+  {
+    id: 138,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'es',
+    verb: 'fallen',
+    sentences: {
+      present: 'Es ___ vom Baum.',
+      past: ''
+    },
+    answer: 'fällt',
+    distractors: ['falle', 'fallt', 'fallen'],
+    translation: 'It falls from the tree.',
+    explanation: '<span class="de">fallen</span> is a stem-changing verb: in the <span class="de">es</span> form, the stem vowel changes (a → ä). New stem <span class="de">fäll-</span> + <strong>-t</strong> → <span class="de">fällt</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">fall</span> stem.)'
+  },
+  {
+    id: 139,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'fahren',
+    sentences: {
+      present: 'Er ___ das Auto.',
+      past: ''
+    },
+    answer: 'fährt',
+    distractors: ['fahre', 'fahrt', 'fahren'],
+    translation: 'He drives the car.',
+    explanation: '<span class="de">fahren</span> is a stem-changing verb: in the <span class="de">er</span> form, the stem vowel changes (a → ä). New stem <span class="de">fähr-</span> + <strong>-t</strong> → <span class="de">fährt</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">fahr</span> stem.)'
+  },
+  {
+    id: 140,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'schlafen',
+    sentences: {
+      present: 'Sie ___ im Bett.',
+      past: ''
+    },
+    answer: 'schläft',
+    distractors: ['schlafe', 'schlaft', 'schlafen'],
+    translation: 'She sleeps in the bed.',
+    explanation: '<span class="de">schlafen</span> is a stem-changing verb: in the <span class="de">sie</span> form, the stem vowel changes (a → ä). New stem <span class="de">schläf-</span> + <strong>-t</strong> → <span class="de">schläft</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">schlaf</span> stem.)'
+  },
+  {
+    id: 141,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'essen',
+    sentences: {
+      present: 'Er ___ den Käse.',
+      past: ''
+    },
+    answer: 'isst',
+    distractors: ['esse', 'esst', 'essen'],
+    translation: 'He eats the cheese.',
+    explanation: '<span class="de">essen</span> is a stem-changing verb: in the <span class="de">er</span> form, the stem vowel changes (e → i). New stem <span class="de">iss-</span> + <strong>-t</strong> → <span class="de">isst</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">ess</span> stem.)'
+  },
+  {
+    id: 142,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'sprechen',
+    sentences: {
+      present: 'Sie ___ mit der Mutter.',
+      past: ''
+    },
+    answer: 'spricht',
+    distractors: ['spreche', 'sprecht', 'sprechen'],
+    translation: 'She speaks with the mother.',
+    explanation: '<span class="de">sprechen</span> is a stem-changing verb: in the <span class="de">sie</span> form, the stem vowel changes (e → i). New stem <span class="de">sprich-</span> + <strong>-t</strong> → <span class="de">spricht</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">sprech</span> stem.)'
+  },
+  {
+    id: 143,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'laufen',
+    sentences: {
+      present: 'Er ___ im Park.',
+      past: ''
+    },
+    answer: 'läuft',
+    distractors: ['laufe', 'lauft', 'laufen'],
+    translation: 'He runs in the park.',
+    explanation: '<span class="de">laufen</span> is a stem-changing verb: in the <span class="de">er</span> form, the stem vowel changes (au → äu). New stem <span class="de">läuf-</span> + <strong>-t</strong> → <span class="de">läuft</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">lauf</span> stem.)'
+  },
+  {
+    id: 144,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'sehen',
+    sentences: {
+      present: 'Sie ___ den Mann.',
+      past: ''
+    },
+    answer: 'sieht',
+    distractors: ['sehe', 'seht', 'sehen'],
+    translation: 'She sees the man.',
+    explanation: '<span class="de">sehen</span> is a stem-changing verb: in the <span class="de">sie</span> form, the stem vowel changes (e → ie). New stem <span class="de">sieh-</span> + <strong>-t</strong> → <span class="de">sieht</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">seh</span> stem.)'
+  },
+  {
+    id: 145,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'tragen',
+    sentences: {
+      present: 'Er ___ einen Hut.',
+      past: ''
+    },
+    answer: 'trägt',
+    distractors: ['trage', 'tragt', 'tragen'],
+    translation: 'He wears a hat.',
+    explanation: '<span class="de">tragen</span> is a stem-changing verb: in the <span class="de">er</span> form, the stem vowel changes (a → ä). New stem <span class="de">träg-</span> + <strong>-t</strong> → <span class="de">trägt</span>. (The <span class="de">wir</span>, <span class="de">ihr</span>, and <span class="de">sie/Sie</span> plural forms keep the original <span class="de">trag</span> stem.)'
+  },
+  {
+    id: 146,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'trinken',
+    sentences: {
+      present: 'Wir ___ Wasser.',
+      past: ''
+    },
+    answer: 'trinken',
+    distractors: ['trinke', 'trinkst', 'trinkt'],
+    translation: 'We drink water.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">trink-</span> + <strong>-en</strong> → <span class="de">trinken</span>.'
+  },
+  {
+    id: 147,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'essen',
+    sentences: {
+      present: 'Wir ___ Brot.',
+      past: ''
+    },
+    answer: 'essen',
+    distractors: ['esse', 'isst', 'esst'],
+    translation: 'We eat bread.',
+    explanation: 'Even though <span class="de">essen</span> is a stem-changing verb, the <span class="de">wir</span> form keeps the <strong>original</strong> stem. Only <span class="de">du</span> and <span class="de">er/sie/es</span> take the changed stem. So <span class="de">ess-</span> + <strong>-en</strong> → <span class="de">essen</span>.'
+  },
+  {
+    id: 148,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'spielen',
+    sentences: {
+      present: 'Wir ___ Sport.',
+      past: ''
+    },
+    answer: 'spielen',
+    distractors: ['spiele', 'spielst', 'spielt'],
+    translation: 'We play sports.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">spielen</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">spiel-</span> + <strong>-en</strong> → <span class="de">spielen</span>.'
+  },
+  {
+    id: 149,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'lernen',
+    sentences: {
+      present: 'Wir ___ schnell.',
+      past: ''
+    },
+    answer: 'lernen',
+    distractors: ['lerne', 'lernst', 'lernt'],
+    translation: 'We learn quickly.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">lernen</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">lern-</span> + <strong>-en</strong> → <span class="de">lernen</span>.'
+  },
+  {
+    id: 150,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'kochen',
+    sentences: {
+      present: 'Wir ___ die Suppe.',
+      past: ''
+    },
+    answer: 'kochen',
+    distractors: ['koche', 'kochst', 'kocht'],
+    translation: 'We cook the soup.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">kochen</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">koch-</span> + <strong>-en</strong> → <span class="de">kochen</span>.'
+  },
+  {
+    id: 151,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'hören',
+    sentences: {
+      present: 'Wir ___ Musik.',
+      past: ''
+    },
+    answer: 'hören',
+    distractors: ['höre', 'hörst', 'hört'],
+    translation: 'We hear music.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">hören</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">hör-</span> + <strong>-en</strong> → <span class="de">hören</span>.'
+  },
+  {
+    id: 152,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'lieben',
+    sentences: {
+      present: 'Wir ___ die Kunst.',
+      past: ''
+    },
+    answer: 'lieben',
+    distractors: ['liebe', 'liebst', 'liebt'],
+    translation: 'We love art.',
+    explanation: 'For <span class="de">wir</span> with <span class="de">lieben</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">lieb-</span> + <strong>-en</strong> → <span class="de">lieben</span>.'
+  },
+  {
+    id: 153,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ihr',
+    verb: 'trinken',
+    sentences: {
+      present: 'Ihr ___ Wasser.',
+      past: ''
+    },
+    answer: 'trinkt',
+    distractors: ['trinke', 'trinkst', 'trinken'],
+    translation: 'You all drink water.',
+    explanation: 'For <span class="de">ihr</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">trink-</span> + <strong>-t</strong> → <span class="de">trinkt</span>.'
+  },
+  {
+    id: 154,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ihr',
+    verb: 'essen',
+    sentences: {
+      present: 'Ihr ___ Brot.',
+      past: ''
+    },
+    answer: 'esst',
+    distractors: ['esse', 'isst', 'essen'],
+    translation: 'You all eat bread.',
+    explanation: 'Even though <span class="de">essen</span> is a stem-changing verb, the <span class="de">ihr</span> form keeps the <strong>original</strong> stem. Only <span class="de">du</span> and <span class="de">er/sie/es</span> take the changed stem. So <span class="de">ess-</span> + <strong>-t</strong> → <span class="de">esst</span>.'
+  },
+  {
+    id: 155,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ihr',
+    verb: 'spielen',
+    sentences: {
+      present: 'Ihr ___ im Garten.',
+      past: ''
+    },
+    answer: 'spielt',
+    distractors: ['spiele', 'spielst', 'spielen'],
+    translation: 'You all play in the garden.',
+    explanation: 'For <span class="de">ihr</span> with <span class="de">spielen</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">spiel-</span> + <strong>-t</strong> → <span class="de">spielt</span>.'
+  },
+  {
+    id: 156,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ihr',
+    verb: 'lernen',
+    sentences: {
+      present: 'Ihr ___ schnell.',
+      past: ''
+    },
+    answer: 'lernt',
+    distractors: ['lerne', 'lernst', 'lernen'],
+    translation: 'You all learn quickly.',
+    explanation: 'For <span class="de">ihr</span> with <span class="de">lernen</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">lern-</span> + <strong>-t</strong> → <span class="de">lernt</span>.'
+  },
+  {
+    id: 157,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ihr',
+    verb: 'gehen',
+    sentences: {
+      present: 'Ihr ___ in den Park.',
+      past: ''
+    },
+    answer: 'geht',
+    distractors: ['gehe', 'gehst', 'gehen'],
+    translation: 'You all go to the park.',
+    explanation: 'For <span class="de">ihr</span> with <span class="de">gehen</span> in present tense, use the ending <strong>-t</strong>. Stem <span class="de">geh-</span> + <strong>-t</strong> → <span class="de">geht</span>.'
+  },
+  {
+    id: 158,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'spielen',
+    sentences: {
+      present: 'Sie ___ im Park.',
+      past: ''
+    },
+    answer: 'spielen',
+    distractors: ['spiele', 'spielst', 'spielt'],
+    translation: 'They play in the park.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">spielen</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">spiel-</span> + <strong>-en</strong> → <span class="de">spielen</span>.'
+  },
+  {
+    id: 159,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'trinken',
+    sentences: {
+      present: 'Sie ___ Wasser.',
+      past: ''
+    },
+    answer: 'trinken',
+    distractors: ['trinke', 'trinkst', 'trinkt'],
+    translation: 'They drink water.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">trinken</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">trink-</span> + <strong>-en</strong> → <span class="de">trinken</span>.'
+  },
+  {
+    id: 160,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'schreiben',
+    sentences: {
+      present: 'Sie ___ einen Brief.',
+      past: ''
+    },
+    answer: 'schreiben',
+    distractors: ['schreibe', 'schreibst', 'schreibt'],
+    translation: 'They write a letter.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">schreiben</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">schreib-</span> + <strong>-en</strong> → <span class="de">schreiben</span>.'
+  },
+  {
+    id: 161,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'gehen',
+    sentences: {
+      present: 'Sie ___ in den Park.',
+      past: ''
+    },
+    answer: 'gehen',
+    distractors: ['gehe', 'gehst', 'geht'],
+    translation: 'They go to the park.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">gehen</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">geh-</span> + <strong>-en</strong> → <span class="de">gehen</span>.'
+  },
+  {
+    id: 162,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'sie',
+    verb: 'hören',
+    sentences: {
+      present: 'Sie ___ Musik.',
+      past: ''
+    },
+    answer: 'hören',
+    distractors: ['höre', 'hörst', 'hört'],
+    translation: 'They hear music.',
+    explanation: 'For <span class="de">sie</span> with <span class="de">hören</span> in present tense, use the ending <strong>-en</strong>. Stem <span class="de">hör-</span> + <strong>-en</strong> → <span class="de">hören</span>.'
+  },
+  {
+    id: 163,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'sein',
+    sentences: {
+      present: 'Ich ___ Lehrer.',
+      past: ''
+    },
+    answer: 'bin',
+    distractors: ['bist', 'ist', 'sind'],
+    translation: 'I am a teacher.',
+    explanation: '<span class="de">sein</span> (to be) is highly irregular and must be memorized. The full present-tense conjugation: <span class="de">ich bin</span>, <span class="de">du bist</span>, <span class="de">er/sie/es ist</span>, <span class="de">wir sind</span>, <span class="de">ihr seid</span>, <span class="de">sie sind</span>. ich is paired with bin.'
+  },
+  {
+    id: 164,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'sein',
+    sentences: {
+      present: 'Du ___ mein Freund.',
+      past: ''
+    },
+    answer: 'bist',
+    distractors: ['bin', 'ist', 'sind'],
+    translation: 'You are my friend.',
+    explanation: '<span class="de">sein</span> (to be) is highly irregular and must be memorized. The full present-tense conjugation: <span class="de">ich bin</span>, <span class="de">du bist</span>, <span class="de">er/sie/es ist</span>, <span class="de">wir sind</span>, <span class="de">ihr seid</span>, <span class="de">sie sind</span>. du is paired with bist.'
+  },
+  {
+    id: 165,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'sein',
+    sentences: {
+      present: 'Er ___ Arzt.',
+      past: ''
+    },
+    answer: 'ist',
+    distractors: ['bin', 'bist', 'sind'],
+    translation: 'He is a doctor.',
+    explanation: '<span class="de">sein</span> (to be) is highly irregular and must be memorized. The full present-tense conjugation: <span class="de">ich bin</span>, <span class="de">du bist</span>, <span class="de">er/sie/es ist</span>, <span class="de">wir sind</span>, <span class="de">ihr seid</span>, <span class="de">sie sind</span>. er/sie/es is paired with ist.'
+  },
+  {
+    id: 166,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'sein',
+    sentences: {
+      present: 'Wir ___ glücklich.',
+      past: ''
+    },
+    answer: 'sind',
+    distractors: ['bin', 'bist', 'ist'],
+    translation: 'We are happy.',
+    explanation: '<span class="de">sein</span> (to be) is highly irregular and must be memorized. The full present-tense conjugation: <span class="de">ich bin</span>, <span class="de">du bist</span>, <span class="de">er/sie/es ist</span>, <span class="de">wir sind</span>, <span class="de">ihr seid</span>, <span class="de">sie sind</span>. wir is paired with sind.'
+  },
+  {
+    id: 167,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'ich',
+    verb: 'haben',
+    sentences: {
+      present: 'Ich ___ einen Hund.',
+      past: ''
+    },
+    answer: 'habe',
+    distractors: ['hast', 'hat', 'haben'],
+    translation: 'I have a dog.',
+    explanation: '<span class="de">haben</span> (to have) is irregular in <span class="de">du</span> and <span class="de">er/sie/es</span> forms (the b drops out). Full present tense: <span class="de">ich habe</span>, <span class="de">du hast</span>, <span class="de">er/sie/es hat</span>, <span class="de">wir haben</span>, <span class="de">ihr habt</span>, <span class="de">sie haben</span>. ich form is regular: habe.'
+  },
+  {
+    id: 168,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'du',
+    verb: 'haben',
+    sentences: {
+      present: 'Du ___ ein Buch.',
+      past: ''
+    },
+    answer: 'hast',
+    distractors: ['habe', 'hat', 'haben'],
+    translation: 'You have a book.',
+    explanation: '<span class="de">haben</span> (to have) is irregular in <span class="de">du</span> and <span class="de">er/sie/es</span> forms (the b drops out). Full present tense: <span class="de">ich habe</span>, <span class="de">du hast</span>, <span class="de">er/sie/es hat</span>, <span class="de">wir haben</span>, <span class="de">ihr habt</span>, <span class="de">sie haben</span>. du drops the b: hast (not habst).'
+  },
+  {
+    id: 169,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'er',
+    verb: 'haben',
+    sentences: {
+      present: 'Er ___ ein Auto.',
+      past: ''
+    },
+    answer: 'hat',
+    distractors: ['habe', 'hast', 'haben'],
+    translation: 'He has a car.',
+    explanation: '<span class="de">haben</span> (to have) is irregular in <span class="de">du</span> and <span class="de">er/sie/es</span> forms (the b drops out). Full present tense: <span class="de">ich habe</span>, <span class="de">du hast</span>, <span class="de">er/sie/es hat</span>, <span class="de">wir haben</span>, <span class="de">ihr habt</span>, <span class="de">sie haben</span>. er/sie/es drops the b: hat (not habt).'
+  },
+  {
+    id: 170,
+    topic: 'verbs',
+    subtopic: 'conjugation',
+    gender: null,
+    pronoun: 'wir',
+    verb: 'haben',
+    sentences: {
+      present: 'Wir ___ ein Haus.',
+      past: ''
+    },
+    answer: 'haben',
+    distractors: ['habe', 'hast', 'hat'],
+    translation: 'We have a house.',
+    explanation: '<span class="de">haben</span> (to have) is irregular in <span class="de">du</span> and <span class="de">er/sie/es</span> forms (the b drops out). Full present tense: <span class="de">ich habe</span>, <span class="de">du hast</span>, <span class="de">er/sie/es hat</span>, <span class="de">wir haben</span>, <span class="de">ihr habt</span>, <span class="de">sie haben</span>. wir form is regular: haben.'
+  }
+];
+
+const TOTAL_SENTENCES = 170;
+
+/* ============================================================
+ * STATE & PERSISTENCE
+ * ============================================================ */
+const STORAGE_KEY = 'germanGrammarProgress_v2';
+const DIFFICULTY_KEY = 'germanGrammarDifficulty_v1';
+
+function loadProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { completedIDs: [] };
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.completedIDs)) return { completedIDs: [] };
+    return parsed;
+  } catch (e) {
+    return { completedIDs: [] };
+  }
+}
+
+function saveProgress(p) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
+  catch (e) { console.warn('localStorage save failed:', e); }
+}
+
+function loadDifficulty() {
+  try {
+    const v = localStorage.getItem(DIFFICULTY_KEY);
+    return v === 'hard' ? 'hard' : 'easy';
+  } catch (e) { return 'easy'; }
+}
+function saveDifficulty(d) {
+  try { localStorage.setItem(DIFFICULTY_KEY, d); } catch (e) {}
+}
+
+const state = {
+  progress: loadProgress(),
+  difficulty: loadDifficulty(),
+  topic: 'all',
+  mode: 'multiple-choice',
+  tense: 'present',
+  question: null,
+  shuffledChoices: null,   // cached so a re-render doesn't re-shuffle
+  answered: false,
+  lastAnswerWasCorrect: false,
+  userAnswer: ''
+};
+
+/* ============================================================
+ * POOL / FILTERING / RANDOMIZATION
+ * Always picks from UNFINISHED sentences only.
+ * ============================================================ */
+function getPool(topic) {
+  const unfinished = quizData.filter(q => !state.progress.completedIDs.includes(q.id));
+  if (topic === 'all')   return unfinished;
+  if (topic === 'cases') return unfinished.filter(q => q.topic === 'cases');
+  if (topic === 'verbs') return unfinished.filter(q => q.topic === 'verbs');
+  // specific case subtopic
+  return unfinished.filter(q => q.subtopic === topic);
+}
+
+function pickRandom(pool, exclude) {
+  if (!pool.length) return null;
+  if (pool.length === 1) return pool[0];
+  let candidates = exclude ? pool.filter(q => q.id !== exclude) : pool;
+  if (!candidates.length) candidates = pool;
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function loadNextQuestion() {
+  const pool = getPool(state.topic);
+  const previousId = state.question ? state.question.id : null;
+  state.question = pickRandom(pool, previousId);
+  state.shuffledChoices = state.question
+    ? shuffle([state.question.answer, ...state.question.distractors])
+    : null;
+  state.answered = false;
+  state.lastAnswerWasCorrect = false;
+  state.userAnswer = '';
+  render();
+}
+
+/* ============================================================
+ * VALIDATION (case-insensitive, trimmed)
+ * ============================================================ */
+function isAnswerCorrect(input, target) {
+  return input.trim().toLowerCase() === target.trim().toLowerCase();
+}
+
+/* ============================================================
+ * RENDERING
+ * ============================================================ */
+function renderProgress() {
+  const completed = state.progress.completedIDs.length;
+  const pct = Math.round((completed / TOTAL_SENTENCES) * 100);
+  document.getElementById('progressCount').textContent = completed;
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function fillTemplate(template, value, status) {
+  // status: null | 'correct' | 'wrong'
+  if (value == null || value === '') {
+    return template.replace('___', '<span class="blank">_____</span>');
+  }
+  const cls = status === 'correct' ? 'blank filled-correct'
+            : status === 'wrong'   ? 'blank filled-wrong'
+            : 'blank';
+  const safe = String(value).replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+  return template.replace('___', `<span class="${cls}">${safe}</span>`);
+}
+
+const ARTICLE_TABLE = {
+  masc:   { nom: 'der', acc: 'den', dat: 'dem', gen: 'des' },
+  fem:    { nom: 'die', acc: 'die', dat: 'der', gen: 'der' },
+  neut:   { nom: 'das', acc: 'das', dat: 'dem', gen: 'des' },
+  plural: { nom: 'die', acc: 'die', dat: 'den', gen: 'der' }
+};
+
+const SUBTOPIC_TO_KEY = {
+  nominative: 'nom', accusative: 'acc', dative: 'dat', genitive: 'gen'
+};
+
+function renderCaseTable(gender, subtopic) {
+  // Hard mode: show full 4×4 reference table with no answer highlighted.
+  // Student must deduce noun's gender AND sentence's case, then look up.
+  if (state.difficulty === 'hard') {
+    return renderFullDeclensionTable();
+  }
+  const t = ARTICLE_TABLE[gender];
+  if (!t) return '';
+  const highlight = SUBTOPIC_TO_KEY[subtopic];
+  const row = (label, key) => `
+    <tr>
+      <td>${label}</td>
+      <td class="de">${key === highlight ? `<strong>${t[key]}</strong>` : t[key]}</td>
+    </tr>`;
+  const genderLabel = { masc: 'Maskulin', fem: 'Feminin', neut: 'Neutrum', plural: 'Plural' }[gender];
+  return `
+    <div class="case-table">
+      <table>
+        <thead><tr><th>Case</th><th>${genderLabel}</th></tr></thead>
+        <tbody>
+          ${row('Nominativ', 'nom')}
+          ${row('Akkusativ', 'acc')}
+          ${row('Dativ', 'dat')}
+          ${row('Genitiv', 'gen')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderFullDeclensionTable() {
+  const cell = v => `<td class="de">${v}</td>`;
+  const row = (label, key) =>
+    `<tr><td>${label}</td>${cell(ARTICLE_TABLE.masc[key])}${cell(ARTICLE_TABLE.fem[key])}${cell(ARTICLE_TABLE.neut[key])}${cell(ARTICLE_TABLE.plural[key])}</tr>`;
+  return `
+    <div class="case-table">
+      <p class="hint-note">Find the gender of the noun, then the case the sentence requires.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Case</th><th>Mask.</th><th>Fem.</th><th>Neut.</th><th>Plur.</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${row('Nominativ', 'nom')}
+          ${row('Akkusativ', 'acc')}
+          ${row('Dativ', 'dat')}
+          ${row('Genitiv', 'gen')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderMetaPills(q) {
+  if (q.topic === 'cases') {
+    // Hard mode: no case/gender giveaway. Show a subtle indicator instead.
+    if (state.difficulty === 'hard') {
+      return `<span class="pill pill-hard">🔒 Hard mode · figure it out</span>`;
+    }
+    const subtopicLabel = q.subtopic.charAt(0).toUpperCase() + q.subtopic.slice(1);
+    const genderLabel = { masc: 'masculine', fem: 'feminine', neut: 'neuter', plural: 'plural' }[q.gender] || q.gender;
+    return `
+      <span class="pill pill-case-${q.subtopic}">${subtopicLabel}</span>
+      <span class="pill pill-gender-${q.gender}">${genderLabel}</span>
+    `;
+  }
+  if (q.topic === 'verbs') {
+    // Verbs: pills stay regardless of difficulty (you need the infinitive).
+    return `
+      <span class="pill">Verb · ${q.pronoun || ''}</span>
+      ${q.verb ? `<span class="pill"><span class="german">${q.verb}</span></span>` : ''}
+    `;
+  }
+  return '';
+}
+
+function renderInteraction(q) {
+  if (state.mode === 'multiple-choice') {
+    const letters = ['A', 'B', 'C', 'D'];
+    const choices = state.shuffledChoices || shuffle([q.answer, ...q.distractors]);
+    state.shuffledChoices = choices;
+    return `
+      <div class="choices" id="choices">
+        ${choices.map((c, i) => `
+          <button type="button" class="choice german" data-choice="${escapeAttr(c)}" data-letter="${letters[i] || ''}">${escapeHtml(c)}</button>
+        `).join('')}
+      </div>`;
+  }
+  return `
+    <div class="input-row">
+      <input type="text" id="answerInput" class="text-input german"
+             placeholder="Type the missing word…"
+             autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <button type="button" class="btn btn-primary" id="submitBtn">Check</button>
+    </div>`;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[<>&"']/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function renderQuestion() {
+  const q = state.question;
+  const sentence = q.sentences[state.tense] || q.sentences.present || '';
+  const status = state.answered ? (state.lastAnswerWasCorrect ? 'correct' : 'wrong') : null;
+  const sentenceHtml = fillTemplate(sentence, state.answered ? state.userAnswer : '', status);
+  const showHint = q.topic === 'cases';
+
+  document.getElementById('quizArea').innerHTML = `
+    <div class="card">
+      <div class="meta-row">${renderMetaPills(q)}</div>
+      <div class="sentence">${sentenceHtml}</div>
+      ${renderInteraction(q)}
+      <div id="feedbackArea"></div>
+      ${showHint ? `
+        <div class="hint-area">
+          <button type="button" class="hint-toggle" id="hintToggle">▸ Show declension</button>
+          <div id="hintContent" class="hidden">${renderCaseTable(q.gender, q.subtopic)}</div>
+        </div>` : ''
+      }
+      <div class="actions">
+        <div class="actions-left">
+          <button type="button" class="btn btn-ghost btn-small" id="randomBtn" title="Pick another unfinished sentence">🎲 Randomize</button>
+          <button type="button" class="btn btn-ghost btn-small" id="skipBtn">Skip</button>
+        </div>
+        <div class="actions-right">
+          <button type="button" class="btn btn-primary hidden" id="nextBtn">Next →</button>
+        </div>
+      </div>
+    </div>`;
+
+  attachQuestionListeners();
+  if (state.answered) restoreAnsweredVisualState();
+}
+
+function renderEmpty() {
+  document.getElementById('quizArea').innerHTML = `
+    <div class="card empty">
+      <div class="ornament">❦</div>
+      <h2>This pool is finished</h2>
+      <p>You've mastered every sentence in this filter. Try a different topic, or reset progress to revisit them.</p>
+      <button type="button" class="btn btn-primary" id="emptyAllBtn">Show all topics</button>
+    </div>`;
+  document.getElementById('emptyAllBtn').addEventListener('click', () => {
+    document.getElementById('topicSelect').value = 'all';
+    state.topic = 'all';
+    loadNextQuestion();
+  });
+}
+
+function render() {
+  renderProgress();
+  if (!state.question) { renderEmpty(); return; }
+  renderQuestion();
+}
+
+/* ============================================================
+ * INTERACTION HANDLERS
+ * ============================================================ */
+function attachQuestionListeners() {
+  // Multiple choice
+  document.querySelectorAll('.choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.answered) return;
+      handleAnswer(btn.dataset.choice);
+    });
+  });
+
+  // Fill blank
+  const input = document.getElementById('answerInput');
+  if (input) {
+    setTimeout(() => input.focus(), 30);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !state.answered) {
+        e.preventDefault();
+        handleAnswer(input.value);
+      }
+    });
+  }
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) {
+    submitBtn.addEventListener('click', () => {
+      if (state.answered) return;
+      handleAnswer(input.value);
+    });
+  }
+
+  // Action buttons
+  document.getElementById('skipBtn').addEventListener('click', loadNextQuestion);
+  document.getElementById('randomBtn').addEventListener('click', loadNextQuestion);
+  const nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) nextBtn.addEventListener('click', loadNextQuestion);
+
+  // Hint toggle
+  const hintToggle = document.getElementById('hintToggle');
+  if (hintToggle) {
+    hintToggle.addEventListener('click', () => {
+      const content = document.getElementById('hintContent');
+      const open = !content.classList.contains('hidden');
+      content.classList.toggle('hidden');
+      hintToggle.textContent = open ? '▸ Show declension' : '▾ Hide declension';
+    });
+  }
+}
+
+function handleAnswer(rawAnswer) {
+  const q = state.question;
+  const correct = isAnswerCorrect(rawAnswer, q.answer);
+  state.answered = true;
+  state.lastAnswerWasCorrect = correct;
+  state.userAnswer = rawAnswer;
+
+  // Update sentence with the user's answer styled
+  const sentenceEl = document.querySelector('.sentence');
+  if (sentenceEl) {
+    sentenceEl.innerHTML = fillTemplate(
+      q.sentences[state.tense] || q.sentences.present,
+      rawAnswer,
+      correct ? 'correct' : 'wrong'
+    );
+  }
+
+  // Lock interaction visuals
+  if (state.mode === 'multiple-choice') {
+    document.querySelectorAll('.choice').forEach(btn => {
+      btn.disabled = true;
+      btn.classList.add('locked');
+      if (isAnswerCorrect(btn.dataset.choice, q.answer)) btn.classList.add('correct');
+      else if (isAnswerCorrect(btn.dataset.choice, rawAnswer)) btn.classList.add('incorrect');
+    });
+  } else {
+    const input = document.getElementById('answerInput');
+    const submitBtn = document.getElementById('submitBtn');
+    if (input) {
+      input.disabled = true;
+      input.classList.add(correct ? 'correct' : 'incorrect');
+    }
+    if (submitBtn) submitBtn.disabled = true;
+  }
+
+  // Feedback
+  const fb = document.getElementById('feedbackArea');
+  const explanationHtml = q.explanation
+    ? `<div class="explanation">
+         <div class="explanation-label">Why?</div>
+         <div class="explanation-body">${q.explanation}</div>
+       </div>`
+    : '';
+  fb.innerHTML = correct
+    ? `<div class="feedback correct">
+         <strong>✓ Richtig.</strong>
+         ${q.translation ? `<span class="translation">${escapeHtml(q.translation)}</span>` : ''}
+       </div>${explanationHtml}`
+    : `<div class="feedback incorrect">
+         <strong>✗ Not quite.</strong> The correct answer is <strong class="de">${escapeHtml(q.answer)}</strong>.
+         ${q.translation ? `<span class="translation">${escapeHtml(q.translation)}</span>` : ''}
+       </div>${explanationHtml}`;
+
+  // Save progress on correct only — incorrect lets the sentence reappear later
+  if (correct && !state.progress.completedIDs.includes(q.id)) {
+    state.progress.completedIDs.push(q.id);
+    saveProgress(state.progress);
+    renderProgress();
+  }
+
+  // Surface "Next"
+  const nextBtn = document.getElementById('nextBtn');
+  if (nextBtn) nextBtn.classList.remove('hidden');
+}
+
+// Used after re-render (e.g., tense or mode change while answered) — currently we
+// trigger a fresh question on those changes, so this is a no-op safety net.
+function restoreAnsweredVisualState() { /* reserved */ }
+
+/* ============================================================
+ * GLOBAL CONTROL HANDLERS
+ * ============================================================ */
+function attachGlobalListeners() {
+  document.getElementById('topicSelect').addEventListener('change', e => {
+    state.topic = e.target.value;
+    loadNextQuestion();
+  });
+
+  document.getElementById('modeSelect').addEventListener('change', e => {
+    state.mode = e.target.value;
+    // Re-render the same question in the new mode (only if not answered yet)
+    if (state.question && !state.answered) {
+      state.shuffledChoices = shuffle([state.question.answer, ...state.question.distractors]);
+      render();
+    } else {
+      loadNextQuestion();
+    }
+  });
+
+  document.getElementById('tenseSelect').addEventListener('change', e => {
+    state.tense = e.target.value;
+    if (state.question) render();
+  });
+
+  // Difficulty toggle
+  const setDifficulty = (d) => {
+    state.difficulty = d;
+    saveDifficulty(d);
+    document.getElementById('diffEasyBtn').classList.toggle('active', d === 'easy');
+    document.getElementById('diffHardBtn').classList.toggle('active', d === 'hard');
+    if (state.question) render();
+  };
+  document.getElementById('diffEasyBtn').addEventListener('click', () => setDifficulty('easy'));
+  document.getElementById('diffHardBtn').addEventListener('click', () => setDifficulty('hard'));
+  // Set initial active state from persisted preference
+  document.getElementById('diffEasyBtn').classList.toggle('active', state.difficulty === 'easy');
+  document.getElementById('diffHardBtn').classList.toggle('active', state.difficulty === 'hard');
+
+  // Two-click reset: first click arms the button, second click within 4s commits.
+  // (Avoids window.confirm(), which is blocked in sandboxed iframes.)
+  const resetBtn = document.getElementById('resetBtn');
+  let resetArmed = false;
+  let resetTimer = null;
+  const originalResetText = resetBtn.textContent;
+  const disarmReset = () => {
+    resetArmed = false;
+    resetBtn.textContent = originalResetText;
+    resetBtn.classList.remove('armed');
+    if (resetTimer) { clearTimeout(resetTimer); resetTimer = null; }
+  };
+  resetBtn.addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = 'Click again to confirm';
+      resetBtn.classList.add('armed');
+      resetTimer = setTimeout(disarmReset, 4000);
+      return;
+    }
+    disarmReset();
+    state.progress = { completedIDs: [] };
+    saveProgress(state.progress);
+    loadNextQuestion();
+  });
+}
+
+/* ============================================================
+ * BOOT
+ * ============================================================ */
+function init() {
+  attachGlobalListeners();
+  loadNextQuestion();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
